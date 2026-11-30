@@ -22,6 +22,11 @@ function update_option( $key, $value, $autoload = true ) {
     return true;
 }
 
+function delete_option( $key ) {
+    unset( $GLOBALS['chargx_test_options'][ $key ] );
+    return true;
+}
+
 function add_query_arg( $args, $url ) {
     return $url . '?' . http_build_query( $args );
 }
@@ -51,13 +56,19 @@ function is_wp_error( $thing ) {
 
 class WP_Error {
     protected $message;
+    protected $data;
 
     public function __construct( $code = '', $message = '', $data = '' ) {
         $this->message = $message;
+        $this->data    = $data;
     }
 
     public function get_error_message() {
         return $this->message;
+    }
+
+    public function get_error_data() {
+        return $this->data;
     }
 }
 
@@ -166,7 +177,7 @@ class ChargX_Test_API extends ChargX_API_Client {
         $this->calls[] = array( 'get', $this->secret_key );
         $store = $this->store();
         if ( null === $store ) {
-            return new WP_Error( 'chargx_no_secret', 'ChargX secret key is missing.' );
+            return new WP_Error( 'chargx_api_error', 'Unauthorized', array( 'status' => 401 ) );
         }
         $list = isset( $this->endpoints[ $store ] ) ? $this->endpoints[ $store ] : array();
         return array( 'webhook_endpoints' => array_values( $list ) );
@@ -417,6 +428,16 @@ $api->calls = array();
 chargx_request( $api )->ensure_webhook();
 chargx_assert( array( 'get', 'create' ) === $api->call_names(), 'changed webhook URL registers a new endpoint' );
 chargx_assert( ChargX_Webhook::webhook_url() === chargx_row( 'test' )['url'], 'stored URL is the current one' );
+
+// A rejected key is saved for the admin notice, and a working key clears it.
+chargx_reset();
+$api = new ChargX_Test_API();
+chargx_assert( false === chargx_save( $api, array( 'test_secret_key' => 'sk_invalid' ) )->ensure_webhook(), 'rejected key fails' );
+$error = ChargX_Webhook::get_setup_error();
+chargx_assert( 'test' === $error['mode'] && 401 === $error['status'], 'rejected key error is saved with mode and status' );
+chargx_assert( 'rejected_key' === ChargX_Webhook::setup_notice( 'test', true, false, $error ), 'rejected key shows the rejected key notice' );
+chargx_save( $api, array( 'test_secret_key' => 'sk_test_store_a_1' ) );
+chargx_assert( array() === ChargX_Webhook::get_setup_error(), 'registering with a working key clears the error' );
 
 if ( $failed > 0 ) {
     echo "\n$failed failed\n";
