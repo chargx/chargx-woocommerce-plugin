@@ -34,6 +34,12 @@ You'll need to provide credentials from your ChargX Dashboard:
 | **Test Secret API Key (Admin API)** | Used for server-side API calls in Test mode|
 | **Sandbox / Test Mode** | Sandbox or Production mode |
 
+## Updating to 0.27.4
+
+No new settings.
+
+- Payment Form: allow to pass first name / last name as query parameters.
+
 ## Updating to 0.27.3
 
 No new settings.
