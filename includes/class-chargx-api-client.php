@@ -51,12 +51,22 @@ class ChargX_API_Client {
      * @param bool        $testmode
      * @param string|null $endpoint Optional base API endpoint (e.g. https://api.chargx.io).
      */
-    public function __construct($endpoint = 'https://api.chargx.io', $publishable_key, $secret_key = '', $testmode = false) {
+    public function __construct( $endpoint, $publishable_key, $secret_key = '', $testmode = false) {
         $this->publishable_key = trim( (string) $publishable_key );
         $this->secret_key      = trim( (string) $secret_key );
         $this->testmode        = (bool) $testmode;
         $this->endpoint       = untrailingslashit( $endpoint );
         $this->admin_endpoint = trailingslashit( $this->endpoint ) . 'admin';
+    }
+
+    /**
+     * Value of the x-chargx-client header sent with every API call: woocommerce/<plugin version>.
+     * ChargX uses it to tell which plugin version a merchant runs.
+     *
+     * @return string
+     */
+    public static function client_header() {
+        return 'woocommerce/' . ( defined( 'CHARGX_WC_VERSION' ) ? CHARGX_WC_VERSION : 'unknown' );
     }
 
     /**
@@ -71,6 +81,7 @@ class ChargX_API_Client {
                 'timeout' => 30,
                 'headers' => array(
                     'x-publishable-api-key' => $this->publishable_key,
+                    'x-chargx-client'       => self::client_header(),
                     'Accept'                => 'application/json',
                 ),
             )
@@ -93,6 +104,7 @@ class ChargX_API_Client {
                 'timeout' => 30,
                 'headers' => array(
                     'x-publishable-api-key' => $this->publishable_key,
+                    'x-chargx-client'       => self::client_header(),
                     'Content-Type'          => 'application/json',
                     'Accept'                => 'application/json',
                 ),
@@ -108,7 +120,7 @@ class ChargX_API_Client {
      */
     protected function admin_get( $path, $args = array() ) {
         if ( empty( $this->secret_key ) ) {
-            return new WP_Error( 'chargx_no_secret', __( 'ChargX secret key is missing.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_no_secret', __( 'ChargX secret key is missing.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
 
         $url = trailingslashit( $this->admin_endpoint ) . ltrim( $path, '/' );
@@ -119,7 +131,8 @@ class ChargX_API_Client {
             array(
                 'timeout' => 30,
                 'headers' => array(
-                    'Authorization' => 'Basic ' . $this->secret_key,
+                    'Authorization'   => 'Basic ' . $this->secret_key,
+                    'x-chargx-client' => self::client_header(),
                     'Accept'        => 'application/json',
                 ),
             )
@@ -133,7 +146,7 @@ class ChargX_API_Client {
      */
     protected function admin_post( $path, $body = array() ) {
         if ( empty( $this->secret_key ) ) {
-            return new WP_Error( 'chargx_no_secret', __( 'ChargX secret key is missing.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_no_secret', __( 'ChargX secret key is missing.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
 
         $url = trailingslashit( $this->admin_endpoint ) . ltrim( $path, '/' );
@@ -143,7 +156,8 @@ class ChargX_API_Client {
             array(
                 'timeout' => 30,
                 'headers' => array(
-                    'Authorization' => 'Basic ' . $this->secret_key,
+                    'Authorization'   => 'Basic ' . $this->secret_key,
+                    'x-chargx-client' => self::client_header(),
                     'Content-Type'  => 'application/json',
                     'Accept'        => 'application/json',
                 ),
@@ -163,7 +177,7 @@ class ChargX_API_Client {
      */
     protected function admin_patch( $path, $body = array() ) {
         if ( empty( $this->secret_key ) ) {
-            return new WP_Error( 'chargx_no_secret', __( 'ChargX secret key is missing.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_no_secret', __( 'ChargX secret key is missing.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
 
         $url = trailingslashit( $this->admin_endpoint ) . ltrim( $path, '/' );
@@ -174,7 +188,8 @@ class ChargX_API_Client {
                 'method'  => 'PATCH',
                 'timeout' => 30,
                 'headers' => array(
-                    'Authorization' => 'Basic ' . $this->secret_key,
+                    'Authorization'   => 'Basic ' . $this->secret_key,
+                    'x-chargx-client' => self::client_header(),
                     'Content-Type'  => 'application/json',
                     'Accept'        => 'application/json',
                 ),
@@ -210,6 +225,21 @@ class ChargX_API_Client {
         }
 
         return is_array( $data ) ? $data : array();
+    }
+
+    /**
+     * Heartbeat: tells ChargX this store uses the plugin and which version.
+     * The version travels in the x-chargx-client header, so the body is empty.
+     *
+     * POST /v1/integration/ping
+     *
+     * @return array|WP_Error
+     */
+    public function ping() {
+        if ( '' === $this->publishable_key ) {
+            return new WP_Error( 'chargx_no_publishable', __( 'ChargX publishable key is missing.', 'chargx-payment-gateway-for-woocommerce' ) );
+        }
+        return $this->post( 'v1/integration/ping', array() );
     }
 
     /**
@@ -268,7 +298,7 @@ class ChargX_API_Client {
      */
     public function exchange_public_token( $public_token ) {
         if ( empty( $public_token ) ) {
-            return new WP_Error( 'chargx_missing_public_token', __( 'Missing public token.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_missing_public_token', __( 'Missing public token.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
         return $this->post( 'v1/bank-to-bank/public_token_exchange', array( 'publicToken' => (string) $public_token ) );
     }
@@ -286,7 +316,7 @@ class ChargX_API_Client {
      */
     public function transact_bank_to_bank( $bank_token, $link_token, $amount, $order_id) {
         if ( empty( $bank_token ) ) {
-            return new WP_Error( 'chargx_missing_bank_token', __( 'Missing bank token.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_missing_bank_token', __( 'Missing bank token.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
         $body = array(
             'bankToken' => (string) $bank_token,

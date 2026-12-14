@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Base gateway containing common settings & helpers.
  */
-abstract class WC_Gateway_ChargX_Base extends WC_Payment_Gateway {
+abstract class ChargX_WC_Gateway_Base extends WC_Payment_Gateway {
 
     /**
      * Debug.
@@ -127,71 +127,71 @@ abstract class WC_Gateway_ChargX_Base extends WC_Payment_Gateway {
     public function init_form_fields() {
         $this->form_fields = array(
             'enabled' => array(
-                'title'   => __( 'Enable/Disable', 'chargx-woocommerce' ),
+                'title'   => __( 'Enable/Disable', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'    => 'checkbox',
-                'label'   => __( 'Enable this payment method', 'chargx-woocommerce' ),
+                'label'   => __( 'Enable this payment method', 'chargx-payment-gateway-for-woocommerce' ),
                 'default' => 'no',
             ),
             'title'   => array(
-                'title'       => __( 'Title', 'chargx-woocommerce' ),
+                'title'       => __( 'Title', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'text',
-                'description' => __( 'Title seen by customers at checkout.', 'chargx-woocommerce' ),
-                'default'     => __( 'Credit Card', 'chargx-woocommerce' ),
+                'description' => __( 'Title seen by customers at checkout.', 'chargx-payment-gateway-for-woocommerce' ),
+                'default'     => __( 'Credit Card', 'chargx-payment-gateway-for-woocommerce' ),
                 'desc_tip'    => true,
             ),
             'description' => array(
-                'title'       => __( 'Description', 'chargx-woocommerce' ),
+                'title'       => __( 'Description', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'textarea',
-                'description' => __( 'Description seen by customers at checkout.', 'chargx-woocommerce' ),
-                'default'     => __( 'For card payments and your security, click the “Place Order” button below to seamlessly complete your order through a private, encrypted verified card payment processor.', 'chargx-woocommerce' ),
+                'description' => __( 'Description seen by customers at checkout.', 'chargx-payment-gateway-for-woocommerce' ),
+                'default'     => __( 'For card payments and your security, click the “Place Order” button below to seamlessly complete your order through a private, encrypted verified card payment processor.', 'chargx-payment-gateway-for-woocommerce' ),
                 'desc_tip'    => true,
             ),
             'testmode' => array(
-                'title'       => __( 'Sandbox / Test Mode', 'chargx-woocommerce' ),
+                'title'       => __( 'Sandbox / Test Mode', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'checkbox',
-                'label'       => __( 'Enable Test Mode (use test keys & sandbox store)', 'chargx-woocommerce' ),
+                'label'       => __( 'Enable Test Mode (use test keys & sandbox store)', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => 'no',
-                'description' => __( 'Use your ChargX sandbox store & test card numbers while this is enabled.', 'chargx-woocommerce' ),
+                'description' => __( 'Use your ChargX sandbox store & test card numbers while this is enabled.', 'chargx-payment-gateway-for-woocommerce' ),
             ),
             'publishable_key' => array(
-                'title'       => __( 'Live Publishable API Key', 'chargx-woocommerce' ),
+                'title'       => __( 'Live Publishable API Key', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'text',
-                'description' => __( 'Your ChargX live publishable API key (pk_...).', 'chargx-woocommerce' ),
+                'description' => __( 'Your ChargX live publishable API key (pk_...).', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => '',
             ),
             'secret_key' => array(
-                'title'       => __( 'Live Secret API Key (Admin API)', 'chargx-woocommerce' ),
+                'title'       => __( 'Live Secret API Key (Admin API)', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'password',
-                'description' => __( 'Your ChargX live Secret API key (sk_...). Used for admin / payouts.', 'chargx-woocommerce' ),
+                'description' => __( 'Your ChargX live Secret API key (sk_...). Used for admin / payouts.', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => '',
             ),
             'test_publishable_key' => array(
-                'title'       => __( 'Test Publishable API Key', 'chargx-woocommerce' ),
+                'title'       => __( 'Test Publishable API Key', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'text',
-                'description' => __( 'Your ChargX test publishable API key for sandbox.', 'chargx-woocommerce' ),
+                'description' => __( 'Your ChargX test publishable API key for sandbox.', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => '',
             ),
             'test_secret_key' => array(
-                'title'       => __( 'Test Secret API Key (Admin API)', 'chargx-woocommerce' ),
+                'title'       => __( 'Test Secret API Key (Admin API)', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'password',
-                'description' => __( 'Your ChargX test Secret API key for sandbox Admin API.', 'chargx-woocommerce' ),
+                'description' => __( 'Your ChargX test Secret API key for sandbox Admin API.', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => '',
             ),
             'developers_section' => array(
-                'title'       => __( 'Developers Settings', 'chargx-woocommerce' ),
+                'title'       => __( 'Developers Settings', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'title',
-                'description' => __( 'Developers related settings', 'chargx-woocommerce' ),
+                'description' => __( 'Developers related settings', 'chargx-payment-gateway-for-woocommerce' ),
             ),
             'api_endpoint' => array(
-                'title'       => __( 'API Endpoint', 'chargx-woocommerce' ),
+                'title'       => __( 'API Endpoint', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'text',
-                'description' => __( 'Your ChargX API endpoint.', 'chargx-woocommerce' ),
+                'description' => __( 'Your ChargX API endpoint.', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => 'https://api.chargx.io',
             ),
             'debug' => array(
-                'title'       => __( 'Debug Log', 'chargx-woocommerce' ),
+                'title'       => __( 'Debug Log', 'chargx-payment-gateway-for-woocommerce' ),
                 'type'        => 'checkbox',
-                'label'       => __( 'Enable logging (logs to WooCommerce > Status > Logs)', 'chargx-woocommerce' ),
+                'label'       => __( 'Enable logging (logs to WooCommerce > Status > Logs)', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => 'no',
             ),
         );
@@ -301,12 +301,12 @@ abstract class WC_Gateway_ChargX_Base extends WC_Payment_Gateway {
     public function process_refund( $order_id, $amount = null, $reason = '' ) {
         $order = wc_get_order( $order_id );
         if ( ! $order ) {
-            return new WP_Error( 'chargx_no_order', __( 'Order not found.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_no_order', __( 'Order not found.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
 
         $chargx_order_id = $order->get_meta( '_chargx_order_id' );
         if ( ! $chargx_order_id ) {
-            return new WP_Error( 'chargx_no_remote_order', __( 'ChargX transaction not found for this order.', 'chargx-woocommerce' ) );
+            return new WP_Error( 'chargx_no_remote_order', __( 'ChargX transaction not found for this order.', 'chargx-payment-gateway-for-woocommerce' ) );
         }
 
         $this->log( "Refund requested for order {$order->get_id()}, ChargX orderId {$chargx_order_id}, amount {$amount}" );
@@ -318,7 +318,8 @@ abstract class WC_Gateway_ChargX_Base extends WC_Payment_Gateway {
             return $response;
         }
 
-        $order->add_order_note( sprintf( __( 'ChargX refund processed. Reason: %s', 'chargx-woocommerce' ), $reason ) );
+        /* translators: %s: refund reason entered by the merchant */
+        $order->add_order_note( sprintf( __( 'ChargX refund processed. Reason: %s', 'chargx-payment-gateway-for-woocommerce' ), $reason ) );
 
         return true;
     }

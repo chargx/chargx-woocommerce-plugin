@@ -34,6 +34,14 @@ You'll need to provide credentials from your ChargX Dashboard:
 | **Test Secret API Key (Admin API)** | Used for server-side API calls in Test mode|
 | **Sandbox / Test Mode** | Sandbox or Production mode |
 
+## Updating to 0.27.5
+
+No new settings.
+
+- Prepared the plugin for the WordPress.org directory: `readme.txt`, plugin headers, text domain `chargx-payment-gateway-for-woocommerce`.
+- Removed the unused Pay-By-Bank code and the NMI 3DS script, which was loaded at checkout but not used.
+- The order status check in the "Finalizing your order…" popup requires the order key.
+
 ## Updating to 0.27.4
 
 No new settings.
@@ -83,6 +91,14 @@ Orders created before 0.26.0 have no stored payment snapshot, so a webhook will 
 ## Updating to 0.26.0+
 
 Open **WooCommerce → Settings → Payments → ChargX – Credit Card** and click **Save** once (or wait for the next storefront request). The plugin stores the ChargX webhook signing secret so only signed `payment.succeeded` events mark an order as paid. The customer return URL only opens the thank-you page.
+
+## Build the WordPress.org package
+
+```
+bin/build-zip.sh
+```
+
+Creates `dist/chargx-payment-gateway-for-woocommerce.zip`. The version must match in the plugin header, `CHARGX_WC_VERSION` and `Stable tag` in `readme.txt`. Files listed in `.distignore` are left out.
 
 ## Local development
 
