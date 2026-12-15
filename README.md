@@ -34,6 +34,13 @@ You'll need to provide credentials from your ChargX Dashboard:
 | **Test Secret API Key (Admin API)** | Used for server-side API calls in Test mode|
 | **Sandbox / Test Mode** | Sandbox or Production mode |
 
+## Updating to 0.28.0
+
+No new settings.
+
+- The plugin sends its version to ChargX with every API request (`x-chargx-client` header) and once a day in the background, so ChargX can tell you when an update is available. No customer or order data is added.
+- Internal gateway classes were renamed to `ChargX_WC_Gateway_Card` and `ChargX_WC_Gateway_Base`. The payment method ID `chargx_card` and all settings stay the same. Custom code that refers to `WC_Gateway_ChargX_Card` or `WC_Gateway_ChargX_Base` needs the new names.
+
 ## Updating to 0.27.5
 
 No new settings.
