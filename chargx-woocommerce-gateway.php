@@ -1,20 +1,26 @@
 <?php
 /**
  * Plugin Name: ChargX Payment Gateway for WooCommerce
- * Description: ChargX payment gateway for WooCommerce (Credit Cards).
- * Author: ChargX
- * Version: 0.27.4
+ * Plugin URI: https://docs.chargx.io/woocommerce
+ * Description: Accept credit and debit card payments in WooCommerce through the ChargX hosted payment form.
+ * Version: 0.28.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
- * WC requires at least: 4.0
- * WC tested up to: 9.0
+ * Requires Plugins: woocommerce
+ * Author: ChargX
+ * Author URI: https://www.chargx.io
+ * License: MIT
+ * License URI: https://opensource.org/licenses/MIT
+ * Text Domain: chargx-payment-gateway-for-woocommerce
+ * WC requires at least: 6.0
+ * WC tested up to: 11.3
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'CHARGX_WC_VERSION', '0.27.4' );
+define( 'CHARGX_WC_VERSION', '0.28.0' );
 define( 'CHARGX_WC_PLUGIN_FILE', __FILE__ );
 define( 'CHARGX_WC_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CHARGX_WC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -33,7 +39,6 @@ function chargx_wc_init() {
     require_once CHARGX_WC_PLUGIN_PATH . 'includes/class-chargx-webhook.php';
     require_once CHARGX_WC_PLUGIN_PATH . 'includes/class-wc-gateway-chargx-base.php';
     require_once CHARGX_WC_PLUGIN_PATH . 'includes/class-wc-gateway-chargx-card.php';
-    require_once CHARGX_WC_PLUGIN_PATH . 'includes/class-wc-gateway-chargx-bank.php';
 
     // Register gateways.
     add_filter( 'woocommerce_payment_gateways', 'chargx_wc_register_gateways' );
@@ -54,9 +59,6 @@ function chargx_wc_init() {
             );
         }
     });
-
-    // That hook injects JavaScript into the page footer to refresh the checkout when the payment method is changed
-    add_action( 'wp_footer', 'chargx_refresh_checkout_on_payment_change' );
 
     // Warn the merchant when paid orders cannot be confirmed by the webhook.
     add_action( 'admin_notices', 'chargx_wc_webhook_admin_notice' );
@@ -86,7 +88,7 @@ function chargx_wc_webhook_admin_notice() {
         $mode,
         ChargX_Webhook::webhook_url(),
         ChargX_Webhook::key_fingerprint( $secret ),
-        WC_Gateway_ChargX_Card::WEBHOOK_EVENTS
+        ChargX_WC_Gateway_Card::WEBHOOK_EVENTS
     );
     $notice  = ChargX_Webhook::setup_notice( $mode, '' !== $secret, '' === $reason, $error );
     if ( '' === $notice ) {
@@ -94,42 +96,45 @@ function chargx_wc_webhook_admin_notice() {
     }
 
     $key_label = $is_test
-        ? __( 'Test Secret API Key', 'chargx-woocommerce' )
-        : __( 'Live Secret API Key', 'chargx-woocommerce' );
+        ? __( 'Test Secret API Key', 'chargx-payment-gateway-for-woocommerce' )
+        : __( 'Live Secret API Key', 'chargx-payment-gateway-for-woocommerce' );
 
     switch ( $notice ) {
         case 'missing_key':
             /* translators: %s: settings field name */
-            $message = sprintf( __( 'Enter your ChargX %s and save the settings.', 'chargx-woocommerce' ), $key_label );
+            $message = sprintf( __( 'Enter your ChargX %s and save the settings.', 'chargx-payment-gateway-for-woocommerce' ), $key_label );
             break;
         case 'rejected_key':
             /* translators: %s: settings field name */
-            $message = sprintf( __( 'ChargX rejected your %s. Create a new secret key in the ChargX Dashboard, paste the full key (it starts with sk_) and save the settings.', 'chargx-woocommerce' ), $key_label );
+            $message = sprintf( __( 'ChargX rejected your %s. Create a new secret key in the ChargX Dashboard, paste the full key (it starts with sk_) and save the settings.', 'chargx-payment-gateway-for-woocommerce' ), $key_label );
             break;
         case 'setup_failed':
             /* translators: %s: error message from ChargX */
-            $message = sprintf( __( 'ChargX could not register the payment webhook: %s. Save the settings to try again.', 'chargx-woocommerce' ), isset( $error['message'] ) ? $error['message'] : '' );
+            $message = sprintf( __( 'ChargX could not register the payment webhook: %s. Save the settings to try again.', 'chargx-payment-gateway-for-woocommerce' ), isset( $error['message'] ) ? $error['message'] : '' );
             break;
         default:
-            $message = __( 'The ChargX payment webhook is not registered yet. Save the settings to register it.', 'chargx-woocommerce' );
+            $message = __( 'The ChargX payment webhook is not registered yet. Save the settings to register it.', 'chargx-payment-gateway-for-woocommerce' );
     }
 
     $settings_url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=chargx_card' );
     ?>
     <div class="notice notice-error">
         <p>
-            <strong><?php esc_html_e( 'ChargX payments are not being confirmed.', 'chargx-woocommerce' ); ?></strong>
-            <?php esc_html_e( 'Customers can pay, but their orders stay "Pending payment".', 'chargx-woocommerce' ); ?>
+            <strong><?php esc_html_e( 'ChargX payments are not being confirmed.', 'chargx-payment-gateway-for-woocommerce' ); ?></strong>
+            <?php esc_html_e( 'Customers can pay, but their orders stay "Pending payment".', 'chargx-payment-gateway-for-woocommerce' ); ?>
             <?php echo esc_html( $message ); ?>
-            <a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Open ChargX settings', 'chargx-woocommerce' ); ?></a>
+            <a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Open ChargX settings', 'chargx-payment-gateway-for-woocommerce' ); ?></a>
         </p>
     </div>
     <?php
 }
 add_action( 'plugins_loaded', 'chargx_wc_init', 20 );
 add_action( 'woocommerce_init', 'chargx_maybe_ensure_webhook', 20 );
+add_action( 'woocommerce_init', 'chargx_wc_maybe_ping', 30 );
+add_action( 'chargx_wc_integration_ping', 'chargx_wc_send_ping' );
 
 register_activation_hook(__FILE__, 'chargx_activate');
+register_deactivation_hook( __FILE__, 'chargx_deactivate' );
 
 /**
  * Register ChargX gateways with WooCommerce.
@@ -138,7 +143,7 @@ register_activation_hook(__FILE__, 'chargx_activate');
  * @return array
  */
 function chargx_wc_register_gateways( $gateways ) {
-    $gateways[] = 'WC_Gateway_ChargX_Card';
+    $gateways[] = 'ChargX_WC_Gateway_Card';
 
     return $gateways;
 }
@@ -178,20 +183,10 @@ function chargx_wc_enqueue_assets() {
         true
     );
 
-    // Load 3ds script.
-    // TODO: maybe load it only if 3DS enabled?.
-    wp_enqueue_script(
-      'chargx-gateway-js',
-      'https://secure.networkmerchants.com/js/v1/Gateway.js',
-      array(),
-      null,
-      true // load in footer
-    );
-
     // Get active gateways and their settings.
     $gateways = WC()->payment_gateways() ? WC()->payment_gateways->payment_gateways() : array();
 
-    /** @var WC_Gateway_ChargX_Card|null $card_gateway */
+    /** @var ChargX_WC_Gateway_Card|null $card_gateway */
     $card_gateway     = isset( $gateways['chargx_card'] ) ? $gateways['chargx_card'] : null;
 
     $cart_total = 0;
@@ -214,55 +209,19 @@ function chargx_wc_enqueue_assets() {
         'payment_redirection_flow' => $card_gateway->payment_redirection_flow,
         'api_endpoint'       => $card_gateway ? $card_gateway->get_option( 'api_endpoint' ) : 'https://api.chargx.io',
         'i18n'               => array(
-            'card_error'       => __( 'Unable to process your card. Please check the details and try again.', 'chargx-woocommerce' ),
-            'card_required'    => __( 'Please fill in all required card fields.', 'chargx-woocommerce' ),
+            'card_error'       => __( 'Unable to process your card. Please check the details and try again.', 'chargx-payment-gateway-for-woocommerce' ),
+            'card_required'    => __( 'Please fill in all required card fields.', 'chargx-payment-gateway-for-woocommerce' ),
         ),
         'version'            => CHARGX_WC_VERSION,
     );
 
     wp_localize_script( 'chargx-checkout-js', 'chargx_wc_params', $params );
-}
 
-function chargx_bank_transfer_discount( $cart ) {
-    //wc_get_logger()->info('chargx_bank_transfer_discount', ['source' => 'chargx-woocommerce']);
-
-    if ( is_admin() && ! defined( 'DOING_AJAX' ) ) {
-        // $this->log( 'chargx_bank_transfer_discount is_admin && ! defined( DOING_AJAX )', 'info' );
-        return;
-    }
-
-    if ( ! WC()->session ) {
-        // $this->log( 'chargx_bank_transfer_discount WC()->session not found', 'info' );
-        return;
-    }
-
-    $chosen_payment_method = WC()->session->get( 'chosen_payment_method' );
-
-    if ( $chosen_payment_method === 'chargx_bank' ) {
-
-        // 5% from subtotal (products only)
-        $discount = $cart->get_subtotal() * 0.05;
-        // $this->log( 'chargx_bank_transfer_discount discount: ' . $discount, 'info' );
-
-        if ( $discount > 0 ) {
-            $cart->add_fee('5% Pay-By-Bank Discount', -$discount );
-        }
-    }
-}
-
-function chargx_refresh_checkout_on_payment_change() {
-    if ( ! is_checkout() ) {
-        return;
-    }
-    ?>
-    <script type="text/javascript">
-        jQuery(function($){
-            $('form.checkout').on('change', 'input[name="payment_method"]', function(){
-                $('body').trigger('update_checkout');
-            });
-        });
-    </script>
-    <?php
+    // Refresh the checkout when the payment method is changed.
+    wp_add_inline_script(
+        'chargx-checkout-js',
+        "jQuery(function($){ $('form.checkout').on('change', 'input[name=\"payment_method\"]', function(){ $('body').trigger('update_checkout'); }); });"
+    );
 }
 
 function chargx_activate() {
@@ -279,6 +238,59 @@ function chargx_activate() {
             ]);
         }
     }
+
+    // Report the plugin version to ChargX on the next request (see chargx_wc_maybe_ping).
+    delete_option( 'chargx_wc_pinged_version' );
+}
+
+function chargx_deactivate() {
+    wp_clear_scheduled_hook( 'chargx_wc_integration_ping' );
+}
+
+/**
+ * Keep the daily heartbeat scheduled, and ping right away after the plugin is activated or updated.
+ * Plugin updates do not run the activation hook, so the version is compared on load instead.
+ */
+function chargx_wc_maybe_ping() {
+    if ( ! wp_next_scheduled( 'chargx_wc_integration_ping' ) ) {
+        wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'chargx_wc_integration_ping' );
+    }
+
+    if ( CHARGX_WC_VERSION === get_option( 'chargx_wc_pinged_version' ) ) {
+        return;
+    }
+    if ( get_transient( 'chargx_wc_ping_lock' ) ) {
+        return;
+    }
+    // One attempt per 10 minutes, so a failing ping does not slow down every page load.
+    set_transient( 'chargx_wc_ping_lock', 1, 10 * MINUTE_IN_SECONDS );
+
+    chargx_wc_send_ping();
+}
+
+/**
+ * Send the heartbeat to ChargX: which plugin version this store runs.
+ * Runs daily via WP-Cron, so stores with no recent sales are tracked too.
+ *
+ * @return bool True when ChargX accepted the ping.
+ */
+function chargx_wc_send_ping() {
+    if ( ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
+        return false;
+    }
+
+    $gateways = WC()->payment_gateways()->payment_gateways();
+    if ( empty( $gateways['chargx_card'] ) || ! method_exists( $gateways['chargx_card'], 'get_api_client' ) ) {
+        return false;
+    }
+
+    $result = $gateways['chargx_card']->get_api_client()->ping();
+    if ( is_wp_error( $result ) ) {
+        return false;
+    }
+
+    update_option( 'chargx_wc_pinged_version', CHARGX_WC_VERSION, false );
+    return true;
 }
 
 /**

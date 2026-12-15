@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * ChargX Card gateway.
  */
-class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
+class ChargX_WC_Gateway_Card extends ChargX_WC_Gateway_Base {
 
     /**
      * Prevents rendering the confirmation popup more than once per request.
@@ -24,8 +24,8 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
 
     public function __construct() {
         $this->id                 = 'chargx_card';
-        $this->method_title       = __( 'ChargX – Credit Card', 'chargx-woocommerce' );
-        $this->method_description = __( 'Pay securely with credit/debit cards via ChargX.', 'chargx-woocommerce' );
+        $this->method_title       = __( 'ChargX – Credit Card', 'chargx-payment-gateway-for-woocommerce' );
+        $this->method_description = __( 'Pay securely with credit/debit cards via ChargX.', 'chargx-payment-gateway-for-woocommerce' );
         $this->has_fields         = true;
         parent::__construct();
 
@@ -229,7 +229,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
             ?>
         <fieldset id="wc-<?php echo esc_attr( $this->id ); ?>-cc-form" class="wc-chargx-card-form wc-payment-form">
             <div class="chargx-card-row">
-                <label for="chargx-card-number"><?php esc_html_e( 'Card Number', 'chargx-woocommerce' ); ?> <span class="required">*</span></label>
+                <label for="chargx-card-number"><?php esc_html_e( 'Card Number', 'chargx-payment-gateway-for-woocommerce' ); ?> <span class="required">*</span></label>
                 <div class="chargx-card-number-wrapper">
                     <input id="chargx-card-number"
                            class="input-text chargx-card-number"
@@ -244,18 +244,18 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
 
             <div class="chargx-card-row chargx-card-row--exp-cvc">
                 <div class="chargx-card-expiry">
-                    <label for="chargx-card-expiry"><?php esc_html_e( 'Expiry (MM/YY)', 'chargx-woocommerce' ); ?> <span class="required">*</span></label>
+                    <label for="chargx-card-expiry"><?php esc_html_e( 'Expiry (MM/YY)', 'chargx-payment-gateway-for-woocommerce' ); ?> <span class="required">*</span></label>
                     <input id="chargx-card-expiry"
                            class="input-text chargx-card-expiry"
                            type="tel"
                            inputmode="numeric"
                            autocomplete="cc-exp"
                            data-chargx-card-expiry="1"
-                           placeholder="<?php esc_attr_e( 'MM/YY', 'chargx-woocommerce' ); ?>" />
+                           placeholder="<?php esc_attr_e( 'MM/YY', 'chargx-payment-gateway-for-woocommerce' ); ?>" />
                 </div>
 
                 <div class="chargx-card-cvc">
-                    <label for="chargx-card-cvc"><?php esc_html_e( 'CVC', 'chargx-woocommerce' ); ?> <span class="required">*</span></label>
+                    <label for="chargx-card-cvc"><?php esc_html_e( 'CVC', 'chargx-payment-gateway-for-woocommerce' ); ?> <span class="required">*</span></label>
                     <input id="chargx-card-cvc"
                            class="input-text chargx-card-cvc"
                            type="tel"
@@ -284,7 +284,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         $order = wc_get_order( $order_id );
 
         if ( ! $order ) {
-            wc_add_notice( __( 'Order not found.', 'chargx-woocommerce' ), 'error' );
+            wc_add_notice( __( 'Order not found.', 'chargx-payment-gateway-for-woocommerce' ), 'error' );
             return;
         }
 
@@ -299,7 +299,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
             $currency = $order->get_currency();
             $response = $api->create_payment_request( $amount, $currency, "card", $payment_redirect_success_url );
             if ( is_wp_error( $response ) ) {
-                wc_add_notice( __( 'Payment has been failed..', 'chargx-woocommerce' ), 'error' );
+                wc_add_notice( __( 'Payment has been failed..', 'chargx-payment-gateway-for-woocommerce' ), 'error' );
                 return;
             }
             $this->store_payment_expectation( $order, $amount, $currency );
@@ -338,19 +338,19 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         }
 
         // tokenized card
-        $opaque_raw = isset( $_POST['chargx_opaque_data'] ) ? wp_unslash( $_POST['chargx_opaque_data'] ) : '';
+        $opaque_raw = isset( $_POST['chargx_opaque_data'] ) ? sanitize_text_field( wp_unslash( $_POST['chargx_opaque_data'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
         if ( empty( $opaque_raw ) ) {
-            wc_add_notice( __( 'There was a problem tokenizing your card. Please try again.', 'chargx-woocommerce' ), 'error' );
+            wc_add_notice( __( 'There was a problem tokenizing your card. Please try again.', 'chargx-payment-gateway-for-woocommerce' ), 'error' );
             return;
         }
         $opaque_data = json_decode( $opaque_raw, true );
         if ( empty( $opaque_data ) || ! is_array( $opaque_data ) ) {
-            wc_add_notice( __( 'Invalid card token received. Please try again.', 'chargx-woocommerce' ), 'error' );
+            wc_add_notice( __( 'Invalid card token received. Please try again.', 'chargx-payment-gateway-for-woocommerce' ), 'error' );
             return;
         }
 
         // 3ds data
-        $three_ds_raw = isset( $_POST['chargx_3ds_data'] ) ? wp_unslash( $_POST['chargx_3ds_data'] ) : '';
+        $three_ds_raw = isset( $_POST['chargx_3ds_data'] ) ? sanitize_text_field( wp_unslash( $_POST['chargx_3ds_data'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the checkout nonce.
         $three_ds_data = null;
         if (!empty( $three_ds_raw ) ) {
           $decoded = json_decode( $three_ds_raw, true );
@@ -386,7 +386,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         $response = $api->transact( $payload );
 
         if ( is_wp_error( $response ) ) {
-            $order->update_status('failed', __('Payment has been failed.', 'chargx-woocommerce'));
+            $order->update_status('failed', __('Payment has been failed.', 'chargx-payment-gateway-for-woocommerce'));
             $error_message = $response->get_error_message();
             $error_data    = $response->get_error_data();
             $status        = is_array( $error_data ) && isset( $error_data['status'] ) ? $error_data['status'] : '';
@@ -403,7 +403,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
 
         if ( ! $chargx_order_id ) {
             $this->log( 'Missing ChargX orderId in response.', 'error' );
-            wc_add_notice( __( 'Payment failed: missing transaction id.', 'chargx-woocommerce' ), 'error' );
+            wc_add_notice( __( 'Payment failed: missing transaction id.', 'chargx-payment-gateway-for-woocommerce' ), 'error' );
             return;
         }
 
@@ -413,7 +413,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         $order->save();
 
         if ( 'authorize' === $this->capture_type ) {
-            $order->update_status( 'on-hold', __( 'ChargX payment authorized. Capture later via ChargX or gateway.', 'chargx-woocommerce' ) );
+            $order->update_status( 'on-hold', __( 'ChargX payment authorized. Capture later via ChargX or gateway.', 'chargx-payment-gateway-for-woocommerce' ) );
         } else {
             $order->payment_complete( $chargx_order_id );
         }
@@ -459,7 +459,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
                 $order->add_order_note(
                     sprintf(
                         /* translators: %s: why the ChargX payment was not applied */
-                        __( 'ChargX payment was not completed: %s', 'chargx-woocommerce' ),
+                        __( 'ChargX payment was not completed: %s', 'chargx-payment-gateway-for-woocommerce' ),
                         $reason
                     )
                 );
@@ -498,22 +498,22 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
     protected function payment_completion_block_reason( $order, $chargx_order_id, $environment, $amount, $currency ) {
         $expected_environment = (string) $order->get_meta( '_chargx_environment' );
         if ( ! in_array( $expected_environment, array( 'test', 'live' ), true ) ) {
-            return __( 'order has no ChargX environment', 'chargx-woocommerce' );
+            return __( 'order has no ChargX environment', 'chargx-payment-gateway-for-woocommerce' );
         }
         if ( $expected_environment !== (string) $environment ) {
-            return __( 'event environment does not match the order', 'chargx-woocommerce' );
+            return __( 'event environment does not match the order', 'chargx-payment-gateway-for-woocommerce' );
         }
 
         $expected_amount   = $order->get_meta( '_chargx_amount' );
         $expected_currency = $order->get_meta( '_chargx_currency' );
         if ( '' === (string) $expected_amount || '' === (string) $expected_currency ) {
-            return __( 'order has no stored amount or currency', 'chargx-woocommerce' );
+            return __( 'order has no stored amount or currency', 'chargx-payment-gateway-for-woocommerce' );
         }
         if ( ! ChargX_Webhook::amounts_match( $expected_amount, $amount ) ) {
-            return __( 'payment amount does not match the order', 'chargx-woocommerce' );
+            return __( 'payment amount does not match the order', 'chargx-payment-gateway-for-woocommerce' );
         }
         if ( ! ChargX_Webhook::currencies_match( $expected_currency, $currency ) ) {
-            return __( 'payment currency does not match the order', 'chargx-woocommerce' );
+            return __( 'payment currency does not match the order', 'chargx-payment-gateway-for-woocommerce' );
         }
 
         $stored_id = (string) $order->get_meta( '_chargx_order_id' );
@@ -521,10 +521,10 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         // for the same Woo order has a new id and may replace it. A paid order
         // keeps the id that completed it.
         if ( '' !== $stored_id && $stored_id !== (string) $chargx_order_id && 'failed' !== $order->get_status() ) {
-            return __( 'transaction does not match the one stored on this order', 'chargx-woocommerce' );
+            return __( 'transaction does not match the one stored on this order', 'chargx-payment-gateway-for-woocommerce' );
         }
         if ( $this->transaction_is_used_on_another_order( $chargx_order_id, $order->get_id() ) ) {
-            return __( 'transaction was already used for another order', 'chargx-woocommerce' );
+            return __( 'transaction was already used for another order', 'chargx-payment-gateway-for-woocommerce' );
         }
 
         return '';
@@ -608,11 +608,11 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         }
         $order->delete_meta_data( '_chargx_pending_confirm' );
 
-        $note = __( 'ChargX payment failed.', 'chargx-woocommerce' );
+        $note = __( 'ChargX payment failed.', 'chargx-payment-gateway-for-woocommerce' );
         if ( is_string( $failure_message ) && '' !== $failure_message ) {
             $note = sprintf(
                 /* translators: %s: processor failure message */
-                __( 'ChargX payment failed: %s', 'chargx-woocommerce' ),
+                __( 'ChargX payment failed: %s', 'chargx-payment-gateway-for-woocommerce' ),
                 $failure_message
             );
         }
@@ -626,8 +626,11 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
      * Redirects to the thank-you page only — never marks the order as paid.
      */
     public function handle_return() {
+        // The customer returns from an external site, so there is no nonce. The order key authorizes the request.
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended
         $order_id = absint( isset( $_GET['order_id'] ) ? $_GET['order_id'] : 0 );
         $key      = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
+        // phpcs:enable
 
         $this->log( 'handle_return: order_id: ' . $order_id, 'info' );
 
@@ -635,8 +638,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         if ( ! $order ) {
             wp_die( 'Invalid order', '', array( 'response' => 400 ) );
         }
-        $order_key = (string) $order->get_order_key();
-        if ( '' === $key || strlen( $key ) !== strlen( $order_key ) || ! hash_equals( $order_key, $key ) ) {
+        if ( ! $this->order_key_matches( $order, $key ) ) {
             wp_die( 'Invalid order', '', array( 'response' => 400 ) );
         }
 
@@ -648,6 +650,16 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
 
         wp_safe_redirect( $thankyou );
         exit;
+    }
+
+    /**
+     * @param WC_Order $order
+     * @param string   $key
+     * @return bool
+     */
+    protected function order_key_matches( $order, $key ) {
+        $order_key = (string) $order->get_order_key();
+        return '' !== $order_key && '' !== $key && hash_equals( $order_key, $key );
     }
 
     /**
@@ -666,7 +678,7 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
         }
 
         $should_show = 'yes' === $order->get_meta( '_chargx_pending_confirm' )
-            || ( isset( $_GET['chargx_confirm'] ) && '1' === $_GET['chargx_confirm'] );
+            || ( isset( $_GET['chargx_confirm'] ) && '1' === $_GET['chargx_confirm'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display flag only.
 
         if ( ! $should_show ) {
             return;
@@ -683,32 +695,56 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
 
         self::$popup_rendered = true;
         $this->log( 'show_order_received_popup for order ' . $order_id, 'info' );
-        $this->render_confirmation_popup( $order_id );
+        $this->render_confirmation_popup( $order );
     }
 
     /**
      * Renders the confirmation popup with optional auto-confirm countdown, then polls order status.
      *
-     * @param int $order_id WooCommerce order ID.
+     * @param WC_Order $order WooCommerce order.
      */
-    protected function render_confirmation_popup( $order_id ) {
+    protected function render_confirmation_popup( $order ) {
+        $order_id = $order->get_id();
         $this->log( 'render_confirmation_popup. order_id: ' . $order_id, 'info' );
 
         $status_url = add_query_arg(
             array(
                 'wc-api'     => 'chargx_order_status',
                 'order_id'   => absint( $order_id ),
+                'key'        => $order->get_order_key(),
                 'from_popup' => '1',
             ),
             home_url( '/' )
+        );
+
+        wp_enqueue_style(
+            'chargx-checkout-css',
+            CHARGX_WC_PLUGIN_URL . 'assets/css/chargx-checkout.css',
+            array(),
+            CHARGX_WC_VERSION
+        );
+        wp_enqueue_script(
+            'chargx-confirm-js',
+            CHARGX_WC_PLUGIN_URL . 'assets/js/chargx-confirm.js',
+            array(),
+            CHARGX_WC_VERSION,
+            true
+        );
+        wp_localize_script(
+            'chargx-confirm-js',
+            'chargx_confirm_params',
+            array(
+                'status_url'      => $status_url,
+                'countdown_label' => __( 'Automatic confirmation in', 'chargx-payment-gateway-for-woocommerce' ),
+            )
         );
         ?>
         <div id="chargx-confirm-overlay" class="chargx-overlay" role="dialog" aria-modal="true" aria-labelledby="chargx-confirm-title">
             <div class="chargx-overlay-backdrop" aria-hidden="true"></div>
             <div class="chargx-page">
                 <div class="chargx-card chargx-confirm" id="chargx-confirm">
-                    <h2 class="chargx-title" id="chargx-confirm-title"><?php esc_html_e( 'Confirm transaction', 'chargx-woocommerce' ); ?></h2>
-                    <p class="chargx-subtitle"><?php esc_html_e( 'Confirm the transaction by clicking the button below', 'chargx-woocommerce' ); ?></p>
+                    <h2 class="chargx-title" id="chargx-confirm-title"><?php esc_html_e( 'Confirm transaction', 'chargx-payment-gateway-for-woocommerce' ); ?></h2>
+                    <p class="chargx-subtitle"><?php esc_html_e( 'Confirm the transaction by clicking the button below', 'chargx-payment-gateway-for-woocommerce' ); ?></p>
 
                     <div class="chargx-countdown-block">
                         <div class="chargx-countdown-bar" aria-hidden="true">
@@ -718,284 +754,23 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
                     </div>
 
                     <button type="button" class="chargx-confirm-btn" id="chargx-confirm-btn">
-                        <?php esc_html_e( 'Confirm', 'chargx-woocommerce' ); ?>
+                        <?php esc_html_e( 'Confirm', 'chargx-payment-gateway-for-woocommerce' ); ?>
                     </button>
                 </div>
 
                 <div class="chargx-card chargx-finalizing" id="chargx-finalizing">
                     <div class="chargx-loader" aria-hidden="true"></div>
-                    <p class="chargx-finalizing-text"><?php esc_html_e( 'Finalizing your order and updating inventory...', 'chargx-woocommerce' ); ?></p>
+                    <p class="chargx-finalizing-text"><?php esc_html_e( 'Finalizing your order and updating inventory...', 'chargx-payment-gateway-for-woocommerce' ); ?></p>
                 </div>
 
                 <div class="chargx-card chargx-timeout" id="chargx-timeout">
-                    <p class="chargx-finalizing-text"><?php esc_html_e( 'We are still confirming your payment. You will receive an email as soon as your order is confirmed.', 'chargx-woocommerce' ); ?></p>
+                    <p class="chargx-finalizing-text"><?php esc_html_e( 'We are still confirming your payment. You will receive an email as soon as your order is confirmed.', 'chargx-payment-gateway-for-woocommerce' ); ?></p>
                     <button type="button" class="chargx-confirm-btn" id="chargx-timeout-close">
-                        <?php esc_html_e( 'Close', 'chargx-woocommerce' ); ?>
+                        <?php esc_html_e( 'Close', 'chargx-payment-gateway-for-woocommerce' ); ?>
                     </button>
                 </div>
             </div>
         </div>
-        <style>
-            .chargx-overlay {
-                --chargx-bg: #f3f3f3;
-                --chargx-surface: #ffffff;
-                --chargx-border: #e2e2e2;
-                --chargx-text: #1a1a1a;
-                --chargx-text-muted: #6b6b6b;
-                --chargx-btn: #2c2c2c;
-                --chargx-btn-hover: #1a1a1a;
-                --chargx-track: #e8e8e8;
-                --chargx-progress: #8a8a8a;
-
-                position: fixed;
-                inset: 0;
-                z-index: 999999;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 1rem;
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
-                color: var(--chargx-text);
-                line-height: 1.5;
-            }
-
-            .chargx-overlay-backdrop {
-                position: absolute;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.45);
-            }
-
-            .chargx-overlay .chargx-page {
-                position: relative;
-                z-index: 1;
-                width: min(100%, 480px);
-            }
-
-            .chargx-overlay .chargx-card {
-                background: var(--chargx-surface);
-                border: 1px solid var(--chargx-border);
-                border-radius: 4px;
-                padding: 2.5rem 2rem;
-                text-align: center;
-            }
-
-            .chargx-overlay .chargx-title {
-                margin: 0 0 0.75rem;
-                font-size: 1.375rem;
-                font-weight: 600;
-                color: var(--chargx-text);
-            }
-
-            .chargx-overlay .chargx-subtitle {
-                margin: 0 0 2rem;
-                color: var(--chargx-text-muted);
-                font-size: 0.9375rem;
-                line-height: 1.6;
-            }
-
-            .chargx-overlay .chargx-countdown-block {
-                margin-bottom: 2rem;
-            }
-
-            .chargx-overlay .chargx-countdown-bar {
-                height: 4px;
-                background: var(--chargx-track);
-                border-radius: 2px;
-                overflow: hidden;
-                margin-bottom: 0.75rem;
-            }
-
-            .chargx-overlay .chargx-countdown-bar-fill {
-                height: 100%;
-                width: 100%;
-                background: var(--chargx-progress);
-                border-radius: 2px;
-                transition: width 1s linear;
-            }
-
-            .chargx-overlay .chargx-countdown-label {
-                margin: 0;
-                color: var(--chargx-text-muted);
-                font-size: 0.875rem;
-            }
-
-            .chargx-overlay .chargx-confirm-btn {
-                display: inline-block;
-                width: 100%;
-                max-width: 280px;
-                padding: 0.875rem 1.5rem;
-                font-family: inherit;
-                font-size: 0.9375rem;
-                font-weight: 500;
-                color: #ffffff;
-                background: var(--chargx-btn);
-                border: 1px solid var(--chargx-btn);
-                border-radius: 3px;
-                cursor: pointer;
-                transition: background 0.15s ease, border-color 0.15s ease;
-            }
-
-            .chargx-overlay .chargx-confirm-btn:hover {
-                background: var(--chargx-btn-hover);
-                border-color: var(--chargx-btn-hover);
-            }
-
-            .chargx-overlay .chargx-confirm-btn:focus-visible {
-                outline: 2px solid #888888;
-                outline-offset: 2px;
-            }
-
-            .chargx-overlay .chargx-confirm-btn:disabled {
-                opacity: 0.5;
-                cursor: not-allowed;
-            }
-
-            .chargx-overlay .chargx-finalizing { display: none; }
-            .chargx-overlay .chargx-finalizing.is-active { display: block; }
-            .chargx-overlay .chargx-timeout { display: none; }
-            .chargx-overlay .chargx-timeout.is-active { display: block; }
-            .chargx-overlay .chargx-timeout .chargx-finalizing-text { margin-bottom: 1.5rem; }
-            .chargx-overlay .chargx-confirm { display: block; }
-            .chargx-overlay .chargx-confirm.is-hidden { display: none; }
-
-            .chargx-overlay .chargx-loader {
-                width: 36px;
-                height: 36px;
-                border: 2px solid var(--chargx-track);
-                border-top-color: var(--chargx-progress);
-                border-radius: 50%;
-                animation: chargx-spin 0.8s linear infinite;
-                margin: 0 auto 1.25rem;
-            }
-
-            .chargx-overlay .chargx-finalizing-text {
-                margin: 0;
-                color: var(--chargx-text-muted);
-                font-size: 0.9375rem;
-                line-height: 1.6;
-            }
-
-            @keyframes chargx-spin { to { transform: rotate(360deg); } }
-
-            body.chargx-confirm-open {
-                overflow: hidden;
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .chargx-overlay .chargx-loader { animation: none; }
-                .chargx-overlay .chargx-countdown-bar-fill { transition: none; }
-                .chargx-overlay .chargx-confirm-btn { transition: none; }
-            }
-        </style>
-        <script>
-            (function() {
-                var statusUrl = <?php echo wp_json_encode( $status_url ); ?>;
-                var pollInterval = 2000;
-                // Stop before the server-side poll window (5 minutes) closes.
-                var pollTimeout = 4 * 60 * 1000;
-                var pollTimer = null;
-                var pollStartedAt = 0;
-                var countdownTotal = 5;
-                var countdownSeconds = countdownTotal;
-                var confirmed = false;
-                var countdownTimer = null;
-
-                var overlay = document.getElementById('chargx-confirm-overlay');
-                var confirmSection = document.getElementById('chargx-confirm');
-                var finalizingSection = document.getElementById('chargx-finalizing');
-                var confirmBtn = document.getElementById('chargx-confirm-btn');
-                var countdownEl = document.getElementById('chargx-countdown');
-                var countdownBar = document.getElementById('chargx-countdown-bar');
-                var timeoutSection = document.getElementById('chargx-timeout');
-                var timeoutCloseBtn = document.getElementById('chargx-timeout-close');
-
-                document.body.classList.add('chargx-confirm-open');
-
-                function updateCountdown(seconds) {
-                    countdownEl.textContent = '<?php echo esc_js( __( 'Automatic confirmation in', 'chargx-woocommerce' ) ); ?> ' + seconds;
-                    countdownBar.style.width = ((seconds / countdownTotal) * 100) + '%';
-                }
-
-                function refreshThankYouPage() {
-                    var url = new URL(window.location.href);
-                    url.searchParams.delete('chargx_confirm');
-                    window.location.replace(url.toString());
-                }
-
-                function closeOverlay() {
-                    overlay.parentNode.removeChild(overlay);
-                    document.body.classList.remove('chargx-confirm-open');
-                }
-
-                function stopPolling() {
-                    if (pollTimer) {
-                        clearInterval(pollTimer);
-                        pollTimer = null;
-                    }
-                }
-
-                function showTimeout() {
-                    stopPolling();
-                    finalizingSection.classList.remove('is-active');
-                    timeoutSection.classList.add('is-active');
-                }
-
-                function checkStatus() {
-                    if (Date.now() - pollStartedAt > pollTimeout) {
-                        showTimeout();
-                        return;
-                    }
-                    // POST + no-store: page caches (e.g. Cloudflare "Cache Everything") must not answer for the order.
-                    fetch(statusUrl, { method: 'POST', cache: 'no-store', credentials: 'same-origin' })
-                        .then(function(r) { return r.json(); })
-                        .then(function(data) {
-                            if (data.completed || data.failed) {
-                                stopPolling();
-                                refreshThankYouPage();
-                            }
-                        })
-                        .catch(function(err) {
-                            console.error('checkStatus. error', err);
-                        });
-                }
-
-                function startPolling() {
-                    pollStartedAt = Date.now();
-                    checkStatus();
-                    pollTimer = setInterval(checkStatus, pollInterval);
-                }
-
-                function confirmTransaction() {
-                    if (confirmed) {
-                        return;
-                    }
-                    confirmed = true;
-
-                    if (countdownTimer) {
-                        clearInterval(countdownTimer);
-                        countdownTimer = null;
-                    }
-
-                    confirmBtn.disabled = true;
-                    confirmSection.classList.add('is-hidden');
-                    finalizingSection.classList.add('is-active');
-                    startPolling();
-                }
-
-                updateCountdown(countdownSeconds);
-                countdownTimer = setInterval(function() {
-                    countdownSeconds -= 1;
-                    if (countdownSeconds <= 0) {
-                        confirmTransaction();
-                        return;
-                    }
-                    updateCountdown(countdownSeconds);
-                }, 1000);
-
-                confirmBtn.addEventListener('click', confirmTransaction);
-                timeoutCloseBtn.addEventListener('click', closeOverlay);
-            })();
-        </script>
         <?php
     }
 
@@ -1004,7 +779,12 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
      */
     public function ajax_order_status() {
         nocache_headers();
-        $order_id = absint( $_GET['order_id'] ?? 0 );
+        // The order key authorizes the request: a nonce in a cached page could be expired.
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended
+        $order_id   = absint( $_GET['order_id'] ?? 0 );
+        $key        = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
+        $from_popup = isset( $_GET['from_popup'] ) && '1' === $_GET['from_popup'];
+        // phpcs:enable
         if ( ! $order_id ) {
             wp_send_json( array( 'completed' => false, 'status' => '' ) );
         }
@@ -1012,14 +792,13 @@ class WC_Gateway_ChargX_Card extends WC_Gateway_ChargX_Base {
             wp_send_json( array( 'completed' => false, 'status' => '' ) );
         }
         $order = wc_get_order( $order_id );
-        if ( ! $order ) {
+        if ( ! $order || ! $this->order_key_matches( $order, $key ) ) {
             wp_send_json( array( 'completed' => false, 'status' => '' ) );
         }
         $status = $order->get_status();
         $this->log('ajax_order_status. status: ' . $status, 'info');
         $completed = in_array( $status, array( 'processing', 'completed' ), true );
         $failed    = in_array( $status, array( 'failed', 'cancelled' ), true );
-        $from_popup = isset( $_GET['from_popup'] ) && '1' === $_GET['from_popup'];
         if ( ( $completed || $failed ) && $from_popup ) {
             delete_transient( 'chargx_return_poll_' . $order_id );
             $order->delete_meta_data( '_chargx_pending_confirm' );

@@ -26,6 +26,14 @@ require dirname( __DIR__ ) . '/includes/class-chargx-webhook.php';
 
 $failed = 0;
 
+function wp_unslash( $value ) {
+    return stripslashes( $value );
+}
+
+function sanitize_text_field( $value ) {
+    return trim( $value );
+}
+
 function chargx_assert( $ok, $label ) {
     global $failed;
     if ( $ok ) {

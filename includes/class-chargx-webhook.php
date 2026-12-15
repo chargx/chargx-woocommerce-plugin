@@ -226,7 +226,7 @@ class ChargX_Webhook {
     public static function get_request_header( $name ) {
         $server_key = 'HTTP_' . strtoupper( str_replace( '-', '_', $name ) );
         if ( ! empty( $_SERVER[ $server_key ] ) ) {
-            return (string) $_SERVER[ $server_key ];
+            return sanitize_text_field( wp_unslash( $_SERVER[ $server_key ] ) );
         }
         if ( function_exists( 'getallheaders' ) ) {
             $headers = getallheaders();

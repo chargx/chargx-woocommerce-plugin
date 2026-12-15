@@ -10,6 +10,10 @@ require dirname( __DIR__ ) . '/includes/class-chargx-logger.php';
 
 $failed = 0;
 
+function wp_parse_url( $url, $component = -1 ) {
+    return parse_url( $url, $component );
+}
+
 function chargx_redact_assert( $ok, $label ) {
     global $failed;
     if ( $ok ) {

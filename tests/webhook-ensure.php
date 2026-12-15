@@ -213,13 +213,17 @@ class ChargX_Test_API extends ChargX_API_Client {
     }
 }
 
-class ChargX_Test_Gateway extends WC_Gateway_ChargX_Card {
+class ChargX_Test_Gateway extends ChargX_WC_Gateway_Card {
     public function use_api( $api ) {
         $this->api_client = $api;
     }
 }
 
 $failed = 0;
+
+function wp_parse_url( $url, $component = -1 ) {
+    return parse_url( $url, $component );
+}
 
 function chargx_assert( $ok, $label ) {
     global $failed;
@@ -378,8 +382,8 @@ chargx_assert( ChargX_Webhook::key_fingerprint( 'sk_test_store_a_2' ) === $after
 // Rows saved by older versions have no fingerprint: adopt it without rotating.
 chargx_reset( chargx_settings( array( 'test_secret_key' => 'sk_test_store_a_1' ) ) );
 $api = new ChargX_Test_API();
-$api->endpoints['store_a']['we_old'] = array( 'id' => 'we_old', 'url' => ChargX_Webhook::webhook_url(), 'events' => WC_Gateway_ChargX_Card::WEBHOOK_EVENTS, 'secret' => 'whsec_old' );
-update_option( 'chargx_wc_webhooks', array( 'test' => array( 'id' => 'we_old', 'secret' => 'whsec_old', 'url' => ChargX_Webhook::webhook_url(), 'events' => WC_Gateway_ChargX_Card::WEBHOOK_EVENTS ) ) );
+$api->endpoints['store_a']['we_old'] = array( 'id' => 'we_old', 'url' => ChargX_Webhook::webhook_url(), 'events' => ChargX_WC_Gateway_Card::WEBHOOK_EVENTS, 'secret' => 'whsec_old' );
+update_option( 'chargx_wc_webhooks', array( 'test' => array( 'id' => 'we_old', 'secret' => 'whsec_old', 'url' => ChargX_Webhook::webhook_url(), 'events' => ChargX_WC_Gateway_Card::WEBHOOK_EVENTS ) ) );
 chargx_assert( true === chargx_request( $api )->ensure_webhook(), 'legacy row is accepted' );
 $row = chargx_row( 'test' );
 chargx_assert( array( 'get' ) === $api->call_names(), 'legacy row is not rotated' );
@@ -392,7 +396,7 @@ $api->endpoints['store_a']['we_manual'] = array( 'id' => 'we_manual', 'url' => C
 chargx_request( $api )->ensure_webhook();
 $row = chargx_row( 'test' );
 chargx_assert( array( 'get', 'update', 'rotate' ) === $api->call_names(), 'existing endpoint without a stored secret is subscribed and rotated' );
-chargx_assert( array( 'events' => WC_Gateway_ChargX_Card::WEBHOOK_EVENTS ) === $api->calls[1][2], 'only the events are sent for an enabled endpoint' );
+chargx_assert( array( 'events' => ChargX_WC_Gateway_Card::WEBHOOK_EVENTS ) === $api->calls[1][2], 'only the events are sent for an enabled endpoint' );
 chargx_assert( 'we_manual' === $row['id'] && $api->endpoints['store_a']['we_manual']['secret'] === $row['secret'], 'rotated secret is stored' );
 
 // Turning test mode off on save registers the live endpoint with the live key.

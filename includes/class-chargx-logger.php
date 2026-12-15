@@ -171,7 +171,7 @@ class ChargX_Logger {
      * @return string
      */
     public static function redact_url( $url ) {
-        $parts = parse_url( $url );
+        $parts = wp_parse_url( $url );
         if ( ! is_array( $parts ) || empty( $parts['query'] ) ) {
             return $url;
         }
