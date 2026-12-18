@@ -36,9 +36,10 @@ You'll need to provide credentials from your ChargX Dashboard:
 
 ## Updating to 0.28.0
 
-No new settings.
+One new optional setting, off by default: **Plugin version report**.
 
-- The plugin sends its version to ChargX with every API request (`x-chargx-client` header) and once a day in the background, so ChargX can tell you when an update is available. No customer or order data is added.
+- The plugin sends its version to ChargX with every API request (`x-chargx-client` header), so ChargX can tell you when an update is available.
+- With **Plugin version report** turned on (**Developers Settings**), the plugin also reports its version once a day, so ChargX knows it even when the store had no ChargX payments. With the setting off, the plugin contacts ChargX only for payments, refunds and the webhook.
 - Internal gateway classes were renamed to `ChargX_WC_Gateway_Card` and `ChargX_WC_Gateway_Base`. The payment method ID `chargx_card` and all settings stay the same. Custom code that refers to `WC_Gateway_ChargX_Card` or `WC_Gateway_ChargX_Base` needs the new names.
 
 ## Updating to 0.27.5

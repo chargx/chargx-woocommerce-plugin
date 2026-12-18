@@ -239,7 +239,8 @@ function chargx_activate() {
         }
     }
 
-    // Report the plugin version to ChargX on the next request (see chargx_wc_maybe_ping).
+    // Nothing is sent here. If the merchant turned on the daily version report, the next request
+    // reports the new version (see chargx_wc_maybe_ping).
     delete_option( 'chargx_wc_pinged_version' );
 }
 
@@ -248,10 +249,29 @@ function chargx_deactivate() {
 }
 
 /**
- * Keep the daily heartbeat scheduled, and ping right away after the plugin is activated or updated.
+ * Whether the merchant turned on "Plugin version report" in the gateway settings. Off by default.
+ *
+ * @return bool
+ */
+function chargx_wc_version_report_enabled() {
+    $settings = get_option( 'woocommerce_chargx_card_settings', array() );
+    return is_array( $settings ) && isset( $settings['report_version'] ) && 'yes' === $settings['report_version'];
+}
+
+/**
+ * Daily version report, only when the merchant turned it on: keeps the daily event scheduled and
+ * reports right away after the setting is turned on or the plugin is updated. With the setting off
+ * nothing is sent and the event is removed.
  * Plugin updates do not run the activation hook, so the version is compared on load instead.
  */
 function chargx_wc_maybe_ping() {
+    if ( ! chargx_wc_version_report_enabled() ) {
+        if ( wp_next_scheduled( 'chargx_wc_integration_ping' ) ) {
+            wp_clear_scheduled_hook( 'chargx_wc_integration_ping' );
+        }
+        return;
+    }
+
     if ( ! wp_next_scheduled( 'chargx_wc_integration_ping' ) ) {
         wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'chargx_wc_integration_ping' );
     }
@@ -275,6 +295,9 @@ function chargx_wc_maybe_ping() {
  * @return bool True when ChargX accepted the ping.
  */
 function chargx_wc_send_ping() {
+    if ( ! chargx_wc_version_report_enabled() ) {
+        return false;
+    }
     if ( ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
         return false;
     }

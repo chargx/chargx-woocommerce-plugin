@@ -73,7 +73,8 @@ This plugin connects to ChargX, a payment service operated by ChargX, LLC. The s
 * When you save the gateway settings, or when the webhook is not registered yet: your secret API key and your site's webhook URL are sent to register the webhook that confirms payments.
 * When a customer places an order with ChargX: your publishable API key, the order total, the currency and the return URL (which contains the order ID and order key) are sent to create a payment.
 * When you refund an order: your publishable API key, the ChargX order ID and the refund amount are sent.
-* With every request above, and once a day: your publishable API key and the plugin version (for example `woocommerce/0.28.0`) are sent, so ChargX knows which plugin version your store runs and can email you about updates. No customer or order data is included.
+* Each request above also carries the plugin version (for example `woocommerce/0.28.0`) in a request header, so ChargX knows which plugin version your store runs and can email you about updates.
+* Only if you turn on **Plugin version report** in the gateway settings (off by default): once a day, and right after you turn it on or update the plugin, your publishable API key and the plugin version are sent. This request contains nothing else. The plugin makes no request to ChargX when it is activated.
 
 **ChargX hosted payment form (https://dashboard.chargx.io)**
 
@@ -88,7 +89,8 @@ ChargX sends payment results back to your site's webhook URL.
 == Changelog ==
 
 = 0.28.0 =
-* The plugin reports its version to ChargX with every API call and once a day, so ChargX can tell merchants about plugin updates.
+* Payment, refund and webhook requests to ChargX include the plugin version, so ChargX can tell merchants about plugin updates.
+* New optional setting "Plugin version report" (off by default): reports the plugin version to ChargX once a day.
 
 = 0.27.5 =
 * Prepared the plugin for the WordPress.org plugin directory.

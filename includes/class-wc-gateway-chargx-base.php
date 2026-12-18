@@ -194,6 +194,13 @@ abstract class ChargX_WC_Gateway_Base extends WC_Payment_Gateway {
                 'label'       => __( 'Enable logging (logs to WooCommerce > Status > Logs)', 'chargx-payment-gateway-for-woocommerce' ),
                 'default'     => 'no',
             ),
+            'report_version' => array(
+                'title'       => __( 'Plugin version report', 'chargx-payment-gateway-for-woocommerce' ),
+                'type'        => 'checkbox',
+                'label'       => __( 'Report the plugin version to ChargX once a day', 'chargx-payment-gateway-for-woocommerce' ),
+                'default'     => 'no',
+                'description' => __( 'Optional. When enabled, the plugin sends your publishable API key and the plugin version to ChargX once a day, so ChargX can email you when an update is available even if your store had no ChargX payments. Nothing else is sent.', 'chargx-payment-gateway-for-woocommerce' ),
+            ),
         );
     }
 
